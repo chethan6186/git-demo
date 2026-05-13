@@ -1,5 +1,4 @@
 pipeline {
-
     agent any
 
     tools {
@@ -12,7 +11,8 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                url: 'https://github.com/4kanksh/demo-app.git'
+                    url: 'https://github.com/4kanksh/demo-app.git'
+                   
             }
         }
 
@@ -32,6 +32,32 @@ pipeline {
             steps {
                 sh 'mvn package'
             }
+        }
+
+        stage('Run Application') {
+            steps {
+                sh 'mvn exec:java -Dexec.mainClass="com.example.app.App"'
+            }
+        }
+    }
+
+    
+    post {
+
+        success {
+            emailext (
+                subject: "SUCCESS: ${JOB_NAME} #${BUILD_NUMBER}",
+                body: "Build succeeded!\nCheck: ${BUILD_URL}",
+                to: "4kanksh@gmail.com"
+            )
+        }
+
+        failure {
+            emailext (
+                subject: "FAILED: ${JOB_NAME} #${BUILD_NUMBER}",
+                body: "Build failed!\nCheck: ${BUILD_URL}",
+                to: "4kanksh@gmail.com"
+            )
         }
     }
 }
